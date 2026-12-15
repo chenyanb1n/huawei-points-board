@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>华为云积分管家 · 每日任务看板</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #151b2e;
+    --panel-2: #1b2338;
+    --line: #2a3350;
+    --text: #e8ecf7;
+    --muted: #8b96b4;
+    --brand: #ff6a00;
+    --brand-2: #ffa03a;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 600px at 12% -10%, #1c2545 0%, transparent 60%),
+                radial-gradient(900px 500px at 95% 0%, #2a1a12 0%, transparent 55%),
+                var(--bg);
+    color: var(--text);
+    padding: 32px 20px 64px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #1a0f05;
+  }
+  h1 { font-size: 24px; margin: 0; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+  .hero {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px; margin-bottom: 26px;
+  }
+  .stat {
+    background: linear-gradient(160deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+    position: relative; overflow: hidden;
+  }
+  .stat::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(300px 120px at 100% 0%, rgba(255,106,0,.16), transparent 70%);
+    pointer-events: none;
+  }
+  .stat .label { color: var(--muted); font-size: 13px; }
+  .stat .value { font-size: 32px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .stat .delta { font-size: 12px; color: var(--ok); margin-top: 4px; }
+  h2 { font-size: 16px; margin: 30px 0 12px; color: #c8d1e8; letter-spacing: .4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: #3b4770; }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .card h3 { font-size: 14px; margin: 0; line-height: 1.45; }
+  .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .pill.ok { background: rgba(52,211,153,.14); color: var(--ok); }
+  .pill.todo { background: rgba(251,191,36,.14); color: var(--warn); }
+  .pill.blocked { background: rgba(248,113,113,.14); color: var(--bad); }
+  .desc { color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+  .pts { color: var(--brand-2); font-weight: 700; }
+  .bar { height: 6px; border-radius: 999px; background: #232c46; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); }
+  footer { margin-top: 36px; color: var(--muted); font-size: 12px; line-height: 1.8; border-top: 1px solid var(--line); padding-top: 16px; }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--line); color: var(--text);
+    background: var(--panel-2); border-radius: 10px; padding: 8px 14px; font-size: 13px;
+  }
+  button:hover { border-color: var(--brand); color: var(--brand-2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">HW</div>
+      <div>
+        <h1>华为云积分管家</h1>
+        <div class="sub">开发者成长中心 · 每日 / 每周任务一屏看板</div>
+      </div>
+    </div>
+    <div class="clock" id="clock">--</div>
+  </header>
+
+  <section class="hero">
+    <div class="stat"><div class="label">当前积分</div><div class="value" id="points">2570</div><div class="delta" id="delta">今日 +110</div></div>
+    <div class="stat"><div class="label">每日任务</div><div class="value" id="daily">5 / 5</div><div class="delta">每日 110 分</div></div>
+    <div class="stat"><div class="label">每周任务</div><div class="value" id="weekly">3 / 4</div><div class="delta">每周 270 分</div></div>
+    <div class="stat"><div class="label">距离下线</div><div class="value" id="countdown">--</div><div class="delta">2026-12-25 00:00</div></div>
+  </section>
+
+  <h2>每日任务</h2>
+  <div class="grid" id="daily-grid"></div>
+
+  <h2>每周任务</h2>
+  <div class="grid" id="weekly-grid"></div>
+
+  <h2>周期任务</h2>
+  <div class="grid" id="other-grid"></div>
+
+  <footer>
+    <div>数据为本机脚本采集的快照，仅作展示；实际状态以成长中心页面为准。</div>
+    <div>积分将于 2026-12-31 24:00 过期，全部任务 2026-12-25 00:00 下线。</div>
+    <div style="margin-top:10px"><button id="refresh">刷新时间</button></div>
+  </footer>
+</div>
+
+<script>
+const tasks = [
+  { group: "daily", name: "每日签到", pts: 10, state: "ok", desc: "每日登录成长中心并完成签到" },
+  { group: "daily", name: "体验 AI DevSpace", pts: 30, state: "ok", desc: "访问 AI Agent 开发实践中心并体验 AI DevSpace" },
+  { group: "daily", name: "每日浏览一个鸿蒙案例", pts: 10, state: "ok", desc: "浏览任意鸿蒙案例详情页超过 30 秒" },
+  { group: "daily", name: "Star 一个鸿蒙案例代码仓", pts: 30, state: "ok", desc: "前往案例的 AtomGit 仓库点击 Star，每日需不同项目" },
+  { group: "daily", name: "体验 AI 云原生实践案例", pts: 30, state: "ok", desc: "浏览案例超 30 秒并点击开始实践" },
+  { group: "weekly", name: "每周 Star 一个 Agent 代码仓", pts: 50, state: "ok", desc: "在 Agent 开发实践中心 Star 任意项目" },
+  { group: "weekly", name: "每周给 Agent 仓提 Issue", pts: 60, state: "ok", desc: "在任意 Agent 实践中心代码仓提交有效 Issue" },
+  { group: "weekly", name: "每周实践一次鸿蒙案例", pts: 100, state: "blocked", desc: "云端实践环境 reconcile 失败（JEM.030009），平台侧阻塞" },
+  { group: "weekly", name: "给 AI 云原生中心提 Issue", pts: 60, state: "ok", desc: "在 Lingxi-HandsOn/PracticeHub 提交有效 Issue" },
+  { group: "other", name: "在作品展览馆发布作品", pts: 200, state: "todo", desc: "每月一次，需真实可运行作品 + GitCode 公开仓" },
+  { group: "other", name: "Star 开源项目 Grape", pts: 50, state: "ok", desc: "一次性任务，已完成" },
+];
+
+const stateText = { ok: "已完成", todo: "待完成", blocked: "平台阻塞" };
+const stateClass = { ok: "ok", todo: "todo", blocked: "blocked" };
+
+function card(t) {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.innerHTML = `
+    <div class="card-top">
+      <h3>${t.name}</h3>
+      <span class="pill ${stateClass[t.state]}">${stateText[t.state]}</span>
+    </div>
+    <div class="desc">${t.desc}</div>
+    <div class="meta"><span>${t.group === "daily" ? "每日" : t.group === "weekly" ? "每周" : "周期"}</span><span class="pts">+${t.pts} 分</span></div>
+  `;
+  return el;
+}
+
+for (const g of ["daily", "weekly", "other"]) {
+  const box = document.getElementById(g + "-grid");
+  tasks.filter(t => t.group === g).forEach(t => box.appendChild(card(t)));
+}
+
+function tick() {
+  const now = new Date();
+  document.getElementById("clock").textContent = now.toLocaleString("zh-CN", { hour12: false });
+  const deadline = new Date("2026-12-25T00:00:00+08:00");
+  const ms = deadline - now;
+  const days = Math.max(0, Math.floor(ms / 86400000));
+  const hours = Math.max(0, Math.floor((ms % 86400000) / 3600000));
+  document.getElementById("countdown").textContent = days + " 天 " + hours + " 时";
+}
+tick();
+setInterval(tick, 30000);
+document.getElementById("refresh").addEventListener("click", tick);
+</script>
+</body>
+</html>
